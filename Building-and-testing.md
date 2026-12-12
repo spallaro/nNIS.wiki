@@ -19,4 +19,13 @@ Published packages are strong-name signed (public key token `eaa99419899edc80`):
 
 ## Static analysis
 
-The repository can be analyzed with SonarQube (project key `nNIS`), including test coverage: the commands are in the [README](https://github.com/spallaro/nNIS#static-analysis).
+The repository can be analyzed with SonarQube (project key `nNIS`), including test coverage. From PowerShell, with the server address in `$url` and an analysis token in `$token`:
+
+```powershell
+dotnet-sonarscanner begin /k:"nNIS" /n:"nNIS" /v:"<version>" /d:sonar.host.url="$url" /d:sonar.token="$token" /d:sonar.cs.opencover.reportsPaths="nNIS.Tests/TestResults/**/coverage.opencover.xml" /d:sonar.coverage.exclusions="nNIS.Cli/**"
+dotnet build nNIS.sln --no-incremental
+dotnet test nNIS.sln --no-build --collect:"XPlat Code Coverage" --results-directory nNIS.Tests/TestResults
+dotnet-sonarscanner end /d:sonar.token="$token"
+```
+
+`nNIS.Cli` is left out of the coverage: it is a demo program, run by hand. `PcscTransport` and `PcscReaders` need a real reader, so the tests don't reach them. Delete `nNIS.Tests/TestResults` before each analysis, so that only the last coverage is read. From Git Bash, set `MSYS_NO_PATHCONV=1` first: otherwise arguments like `/k:` are turned into paths.
