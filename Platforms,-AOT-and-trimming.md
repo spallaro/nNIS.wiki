@@ -14,4 +14,4 @@ The package targets .NET 10, 8 and 6, and .NET Framework 4.7.2 and 4.6.2, with t
 
 If it works for you on Linux or macOS, or if it doesn't, an [issue](https://github.com/spallaro/nNIS/issues) that says so is welcome.
 
-Where there is no PC/SC, as on Android, the library works through [another channel](Other-channels-and-tests).
+Where there is no PC/SC, the library works through [another channel](Other-channels-and-tests).

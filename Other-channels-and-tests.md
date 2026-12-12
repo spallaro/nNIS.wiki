@@ -9,37 +9,6 @@ public interface IApduTransport
 
 `Transmit` takes a command APDU and returns the whole response, with SW1 and SW2 at the end. It must not handle `61 XX` and `6C XX`: `CieNisReader` does. If the card is gone it should throw `CardRemovedException`, and for any other failure `NisReaderException`, so that the program finds the same exceptions as with `PcscTransport`.
 
-## Android NFC
-
-On Android the card is reached with `IsoDep`:
-
-```csharp
-using Android.Nfc;
-using Android.Nfc.Tech;
-
-public sealed class IsoDepTransport(IsoDep card) : IApduTransport
-{
-    public byte[] Transmit(byte[] command)
-    {
-        try
-        {
-            return card.Transceive(command)
-                ?? throw new NisReaderException("The card gave no response.");
-        }
-        catch (TagLostException ex)
-        {
-            throw new CardRemovedException("The card was removed.", ex);
-        }
-        catch (Java.IO.IOException ex)
-        {
-            throw new NisReaderException($"Transmission failed: {ex.Message}", ex);
-        }
-    }
-}
-```
-
-Call `Connect()` on the `IsoDep` first, and read on a thread other than that of the user interface. This example compiles, but has not been tried on a phone.
-
 ## A simulated card
 
 In the tests of a program, a simulated card replaces the reader:
